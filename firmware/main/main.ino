@@ -163,6 +163,8 @@ static void printHelp() {
   Serial.println(F("      u udp 10min | U udp 30s | x stop"));
 }
 
+
+
 void setup() {
   Serial.begin(115200);
   delay(1500);
@@ -174,14 +176,26 @@ void setup() {
   bool okWifi = false, okBmi = false, okTmf = false, okFw = false;
 
   WiFi.mode(WIFI_STA);
+  WiFi.disconnect(true);
+  delay(200);
+
+  Serial.println("WiFi scan:");
+  int n = WiFi.scanNetworks();
+  for (int i = 0; i < n; i++)
+    Serial.printf("  [%s] ch%d rssi=%d enc=%d\n", WiFi.SSID(i).c_str(),
+                  WiFi.channel(i), WiFi.RSSI(i), (int)WiFi.encryptionType(i));
+  if (n <= 0) Serial.println("  none found");
+
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   uint32_t t0 = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - t0 < 15000) delay(200);
+  while (WiFi.status() != WL_CONNECTED && millis() - t0 < 20000) delay(200);
   okWifi = WiFi.status() == WL_CONNECTED;
   if (okWifi) {
     WiFi.setSleep(false);
     Serial.printf("WiFi OK ip=%s rssi=%d\n", WiFi.localIP().toString().c_str(), WiFi.RSSI());
-  } else Serial.println("WiFi FAIL");
+  } else {
+    Serial.printf("WiFi FAIL status=%d\n", (int)WiFi.status());
+  }
   laptop.fromString(LAPTOP_IP);
 
   Wire.begin(PIN_SDA, PIN_SCL);
