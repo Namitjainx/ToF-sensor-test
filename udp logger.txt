@@ -1,0 +1,48 @@
+import csv
+import socket
+import struct
+import time
+
+UDP_IP = "0.0.0.0"
+UDP_PORT = 5005          # Change to match UDP_PORT in your ESP32 code
+OUT_CSV = "t4_udp_rx.csv"
+FMT = "<IIIHHffffff"    # seq, t_ms, tof_frame, tof_centre_mm, tof_min_mm, ax, ay, az, gx, gy, gz
+SIZE = struct.calcsize(FMT)
+
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sock.bind((UDP_IP, UDP_PORT))
+sock.settimeout(1.0)
+
+seen = 0
+last_seq = None
+gaps = 0
+
+with open(OUT_CSV, "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow([
+        "rx_time", "seq", "t_ms", "tof_frame", "tof_centre_mm", "tof_min_mm",
+        "ax", "ay", "az", "gx", "gy", "gz"
+    ])
+    print(f"Listening on {UDP_PORT} (pkt={SIZE}B) -> {OUT_CSV}. Press Ctrl+C to stop.")
+    try:
+        while True:
+            try:
+                data, _ = sock.recvfrom(1024)
+            except socket.timeout:
+                continue
+            if len(data) != SIZE:
+                continue
+            seq, t_ms, tof_f, c_mm, m_mm, ax, ay, az, gx, gy, gz = struct.unpack(FMT, data)
+            seen += 1
+            if last_seq is not None and seq != last_seq + 1:
+                gaps += max(0, seq - last_seq - 1)
+            last_seq = seq
+            w.writerow([
+                f"{time.time():.3f}", seq, t_ms, tof_f, c_mm, m_mm,
+                f"{ax:.4f}", f"{ay:.4f}", f"{az:.4f}",
+                f"{gx:.3f}", f"{gy:.3f}", f"{gz:.3f}"
+            ])
+    except KeyboardInterrupt:
+        pass
+
+print(f"Received={seen}, seq_gaps={gaps}, last_seq={last_seq}")

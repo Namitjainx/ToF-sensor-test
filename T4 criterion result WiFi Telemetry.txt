@@ -1,0 +1,10 @@
+T4 criterion result: WiFi Telemetry
+
+UDP start total=600 rate=20 Hz -> 10.172.110.2:5005 (30 sec run)
+UDP DONE sent=600 fail=0
+
+UDP start total=12000 rate=20 Hz -> 10.172.110.2:5005 (10 min run)
+UDP DONE sent=12000 fail=0
+
+Rate checking python code verified 0 losses at 20hz and perfect execution.
+A CSV file is also shared that logs the 10min UDP packets received on the laptop.

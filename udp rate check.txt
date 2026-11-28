@@ -1,0 +1,21 @@
+import csv
+
+with open("T4 criterion result.csv", "r", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+if len(rows) < 2:
+    print("Not enough packets received.")
+else:
+    t0 = float(rows[0]["rx_time"])
+    t1 = float(rows[-1]["rx_time"])
+    duration_s = max(t1 - t0, 0.001)
+    rx_count = len(rows)
+    rate_hz = rx_count / duration_s
+
+    seqs = [int(r["seq"]) for r in rows]
+    expected = seqs[-1] - seqs[0] + 1
+    missing = max(0, expected - rx_count)
+    loss_pct = (missing / expected) * 100.0 if expected > 0 else 0.0
+
+    print(f"Duration: {duration_s:.1f} s | Received: {rx_count} | Rate: {rate_hz:.2f} Hz")
+    print(f"Seq span expected: {expected} | Missing: {missing} | Loss: {loss_pct:.2f}%")
