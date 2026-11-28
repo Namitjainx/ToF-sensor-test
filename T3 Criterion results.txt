@@ -1,0 +1,5 @@
+T3 Criterion testing : Motion Readings
+
+STATIC n=151 |a|=1.005 g (min 1.002 max 1.009) gyro mean=0.10,-0.05,0.10 dps  accel PASS gyro PASS
+
+DYNAMIC n=501 peak_gyro=792.5 dps  ABOVE 60
